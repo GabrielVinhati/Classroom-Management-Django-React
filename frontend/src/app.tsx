@@ -7,6 +7,8 @@ import RecursoVideo from '@/routes/aluno/recurso_video'
 import RecursoArquivo from '@/routes/aluno/recurso_arquivo'
 import AdminDashboard from '@/routes/admin/dashboard'
 import AdminTreinamentos from '@/routes/admin/treinamentos'
+import AdminTurmas from '@/routes/admin/turmas' // NOVO IMPORT
+import AdminAlunos from '@/routes/admin/alunos' // NOVO IMPORT
 
 function App() {
   return (
@@ -53,6 +55,24 @@ function App() {
             </AdminRoute>
           }
         />
+        {/* NOVA ROTA */}
+        <Route
+          path="/admin/turmas"
+          element={
+            <AdminRoute>
+              <AdminTurmas />
+            </AdminRoute>
+          }
+        />
+        {/* NOVA ROTA */}
+         <Route
+          path="/admin/alunos"
+          element={
+            <AdminRoute>
+              <AdminAlunos />
+            </AdminRoute>
+          }
+        />
         <Route path="/" element={<Index />} />
       </Routes>
     </BrowserRouter>
@@ -60,4 +80,3 @@ function App() {
 }
 
 export default App
-

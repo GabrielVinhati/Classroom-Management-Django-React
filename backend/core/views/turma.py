@@ -1,3 +1,4 @@
+# Cole o conteúdo completo de backend/core/views/turma.py aqui
 from rest_framework import viewsets
 
 from ..filters import TurmaFilter
@@ -16,4 +17,3 @@ class TurmaViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             return TurmaReadSerializer
         return TurmaSerializer
-

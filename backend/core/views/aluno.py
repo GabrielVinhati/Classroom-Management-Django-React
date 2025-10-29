@@ -16,7 +16,7 @@ class AlunoViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminOrReadOwn]
 
     def get_serializer_class(self):
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'me']:
             return AlunoReadSerializer
         if self.action == 'create':
             return AlunoCreateSerializer
@@ -26,6 +26,24 @@ class AlunoViewSet(viewsets.ModelViewSet):
         if self.request.user.is_staff:
             return self.queryset
         return self.queryset.filter(user=self.request.user)
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        from ..services import criar_aluno_com_usuario
+        email = serializer.validated_data['email']
+        password = request.data.get('password', 'Aluno123!')
+        nome = serializer.validated_data['nome']
+        telefone = serializer.validated_data.get('telefone', '')
+
+        aluno = criar_aluno_com_usuario(email, password, nome, telefone)
+
+        if aluno:
+            headers = self.get_success_headers(serializer.data)
+            return Response(AlunoReadSerializer(aluno).data, status=status.HTTP_201_CREATED, headers=headers)
+        
+        return Response({'error': 'Email já cadastrado'}, status=status.HTTP_400_BAD_REQUEST)
 
     @action(detail=False, methods=['get', 'put'])
     def me(self, request):
@@ -41,19 +59,3 @@ class AlunoViewSet(viewsets.ModelViewSet):
             return Response(serializer.data)
         except Aluno.DoesNotExist:
             return Response({'error': 'Aluno não encontrado'}, status=status.HTTP_404_NOT_FOUND)
-
-    @action(detail=True, methods=['post'], permission_classes=[IsAdmin])
-    def create_aluno(self, request, pk=None):
-        serializer = AlunoCreateSerializer(data=request.data)
-        if serializer.is_valid():
-            from ..services import criar_aluno_com_usuario
-            email = serializer.validated_data['email']
-            password = request.data.get('password', 'Aluno123!')
-            nome = serializer.validated_data['nome']
-            telefone = serializer.validated_data.get('telefone', '')
-            aluno = criar_aluno_com_usuario(email, password, nome, telefone)
-            if aluno:
-                return Response(AlunoReadSerializer(aluno).data, status=status.HTTP_201_CREATED)
-            return Response({'error': 'Email já cadastrado'}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
